@@ -14,9 +14,11 @@ WORKDIR /app
 RUN apk add --no-cache tzdata ca-certificates
 
 COPY --from=build /src/app /app
+COPY config.yml /app/config.yml
 COPY scripts/docker-entrypoint.sh /docker-entrypoint.sh
 RUN chmod +x /docker-entrypoint.sh
 
+ENV CONFIG_PATH=/app/config.yml
 EXPOSE 3000
 
 USER guest
