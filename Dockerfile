@@ -15,6 +15,7 @@ RUN apk add --no-cache tzdata ca-certificates
 
 COPY --from=build /src/app /app
 COPY scripts/docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
 
 EXPOSE 3000
 
