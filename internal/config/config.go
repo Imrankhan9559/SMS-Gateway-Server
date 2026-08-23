@@ -1,6 +1,9 @@
 package config
 
-import "time"
+import (
+	"os"
+	"time"
+)
 
 type GatewayMode string
 
@@ -124,7 +127,7 @@ func Default() Config {
 			UpstreamURL: DefaultUpstreamURL,
 		},
 		HTTP: HTTP{
-			Listen: ":3000",
+			Listen: getPort(),
 		},
 		Database: Database{
 			Host:     "localhost",
@@ -172,4 +175,11 @@ func Default() Config {
 			Retries: 3,
 		},
 	}
+}
+
+func getPort() string {
+	if port := os.Getenv("PORT"); port != "" {
+		return ":" + port
+	}
+	return ":3000"
 }
