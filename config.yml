@@ -3,14 +3,14 @@
 # Supported: MySQL 8.0.13+ or MariaDB 10.2.7+
 # Recommended: MariaDB LTS
 database: # database
-  host: android-sms-gateway-smsgateway.e.aivencloud.com # database host [DATABASE__HOST]
-  port: 28069 # database port [DATABASE__PORT]
-  user: avnadmin # database user [DATABASE__USER]
-  password: AVNS_lSSIrxfT0yJeYwk5vEb # database password [DATABASE__PASSWORD]
-  database: defaultdb # database name [DATABASE__DATABASE]
+  host: db.fr-roub1.bengt.wasmernet.com # database host [DATABASE__HOST]
+  port: 20184 # database port [DATABASE__PORT]
+  user: user_d497c726 # database user [DATABASE__USER]
+  password: pw_9b3KXqA1HpruLPcAgF83t6tSWBzVUEEp # database password [DATABASE__PASSWORD]
+  database: SMS_GATEWAY # database name [DATABASE__DATABASE]
   timezone: UTC # database timezone (important for message TTL calculation) [DATABASE__TIMEZONE]
   debug: false # database debug mode [DATABASE__DEBUG]
-  tls: skip-verify # mysql tls mode (Aiven requires SSL) [DATABASE__TLS]
+  tls: skip-verify # mysql tls mode (Wasmer requires SSL with a private CA) [DATABASE__TLS]
   max_open_conns: 4 # database max open connections (default: 4 * CPU) [DATABASE__MAX_OPEN_CONNS]
   max_idle_conns: 2 # database max idle connections (default: 2 * CPU) [DATABASE__MAX_IDLE_CONNS]
 
@@ -21,7 +21,7 @@ gateway: # gateway config
   private_token: 123456789 # access token for device registration in private mode [GATEWAY__PRIVATE_TOKEN]
   upstream_url: "" # upstream server URL for private-mode push notifications (empty = no upstream relay) [GATEWAY__UPSTREAM_URL]
 http: # http server config
-  listen: 0.0.0.0:3000 # listen address [HTTP__LISTEN]
+  listen: 0.0.0.0:3000 # listen address (uses PORT env when omitted) [HTTP__LISTEN]
   proxies:
     - "127.0.0.1" # proxy address [HTTP__PROXIES]
   api:
