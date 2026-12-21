@@ -1007,7 +1007,9 @@ func normalizeSimNumber(simNumber *int) *uint8 {
 }
 
 func (h *webHandler) incomingWebhook(c *fiber.Ctx) error {
-	token := strings.TrimSpace(c.Query("token"))
+	token := strings.Clone(strings.TrimSpace(c.Query("token")))
+	// The HTTP access logger reads the request URI after the handler returns.
+	c.Request().SetRequestURI(c.Path())
 	if token == "" {
 		token = strings.TrimSpace(c.Get("X-Webhook-Token"))
 	}
@@ -1128,6 +1130,7 @@ type keepaliveResponse struct {
 }
 
 func (h *webHandler) keepalive(c *fiber.Ctx) error {
+	c.Set(fiber.HeaderCacheControl, "no-store")
 	if err := h.webSvc.Ping(c.Context()); err != nil {
 		h.Logger.Warn("keepalive database ping failed", zap.Error(err))
 		return writeWebError(c, fiber.StatusServiceUnavailable, "Database ping failed.")

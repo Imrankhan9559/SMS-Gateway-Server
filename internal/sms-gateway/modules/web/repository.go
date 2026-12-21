@@ -6,8 +6,9 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/android-sms-gateway/server/pkg/mysql"
 	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
+	"gorm.io/gorm/logger"
 )
 
 type Repository struct {
@@ -68,14 +69,19 @@ func (r *Repository) InsertIncomingMessage(userID string, input IncomingMessageI
 		ReceivedAt: input.ReceivedAt,
 	}
 
-	result := r.db.
-		Clauses(clause.OnConflict{DoNothing: true}).
-		Create(model)
-	if result.Error != nil {
-		return false, fmt.Errorf("can't store incoming message: %w", result.Error)
+	// MariaDB can return the existing row for an upsert, making RowsAffected
+	// ambiguous. Let the unique index arbitrate concurrent deliveries.
+	// SQL error logs would otherwise include SMS contents on every retry.
+	db := r.db.Session(&gorm.Session{Logger: logger.Discard})
+	err := db.Create(model).Error
+	if mysql.IsDuplicateKeyViolation(err) || errors.Is(err, gorm.ErrDuplicatedKey) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("can't store incoming message: %w", err)
 	}
 
-	return result.RowsAffected > 0, nil
+	return true, nil
 }
 
 func (r *Repository) ListIncomingMessages(userID string, limit, offset int) ([]IncomingMessage, int64, error) {

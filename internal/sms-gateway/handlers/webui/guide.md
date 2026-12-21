@@ -12,14 +12,14 @@ This server turns an Android phone into an SMS gateway. The phone sends and rece
 - An Android phone with an active SIM card and SMS service.
 - The SMS Gateway Android app installed on that phone.
 - Your website **Login ID** and **API password** from the dashboard.
-- This server URL: `{{BASE_URL}}`
+- This server URL: `{{API_BASE}}/mobile/v1`
 
 The website login uses a short-lived **Login Code** generated inside the Android app. The API password shown on the dashboard is a separate, recoverable credential for scripts and other apps.
 
 ## 2. Set up the Android app
 
 1. Open the SMS Gateway app on the Android phone.
-2. Set the **server URL** to `{{BASE_URL}}`.
+2. Set the **server URL** to `{{API_BASE}}/mobile/v1`.
 3. If the server is in private mode, enter the server private token supplied by the administrator.
 4. Sign in or create an account. Use the same account you use for this website.
 5. Allow the permissions the app requests: SMS, phone state/SIM information, notifications, and background activity.
