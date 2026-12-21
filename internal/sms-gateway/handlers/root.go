@@ -17,7 +17,7 @@ type rootHandler struct {
 
 func (h *rootHandler) Register(app *fiber.App) {
 	app.Get("/", func(c *fiber.Ctx) error {
-		return c.Redirect("https://imranrahmankhan.gt.tc/", fiber.StatusMovedPermanently)
+		return c.Redirect("/login", fiber.StatusFound)
 	})
 
 	app.Use(h.setLinkHeaders)

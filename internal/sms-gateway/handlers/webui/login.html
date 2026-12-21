@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Sign in · SMS Gateway</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body data-api-path="{{API_PATH}}">
+  <main class="login-shell">
+    <section class="login-card" aria-labelledby="login-title">
+      <a class="brand" href="/login" aria-label="SMS Gateway">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path>
+            <path d="M8 9h8M8 13h5"></path>
+          </svg>
+        </span>
+        <span>SMS Gateway</span>
+      </a>
+
+      <p class="eyebrow">Website dashboard</p>
+      <h1 id="login-title">Sign in with your Login Code</h1>
+      <p class="lead">Use the phone number (or Login ID) from your Android app and a fresh one-time Login Code. No account password is needed here.</p>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="identifier">Phone number shown in the app or Login ID</label>
+          <input id="identifier" name="identifier" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="+7 999 123-45-67 or ABC123" required>
+          <p class="field-hint">If phone matching fails, use the Login ID from the app (for example <strong>ABC123</strong>).</p>
+        </div>
+
+        <div class="field">
+          <label for="code">One-time Login Code</label>
+          <input id="code" name="code" type="text" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="6-character code" required>
+        </div>
+
+        <div id="login-error" class="alert" role="alert" hidden></div>
+
+        <button id="login-submit" class="btn btn-primary" type="submit" style="width:100%">
+          Open dashboard
+        </button>
+      </form>
+
+      <ol class="login-steps" aria-label="How to get a Login Code">
+        <li><span class="step-num">1</span><span>Open <strong>SMS Gateway</strong> on your Android phone.</span></li>
+        <li><span class="step-num">2</span><span>Tap <strong>Login Code</strong> to generate a new one-time code.</span></li>
+        <li><span class="step-num">3</span><span>Enter the code above within 5 minutes. Each code works once.</span></li>
+      </ol>
+
+      <div class="login-footer">
+        <a href="/guide">Setup &amp; integration guide</a>
+        <a href="/dashboard">Already signed in? Dashboard</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/login.js" defer></script>
+</body>
+</html>

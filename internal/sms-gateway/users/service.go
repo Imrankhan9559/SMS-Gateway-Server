@@ -84,7 +84,15 @@ func (s *Service) Login(ctx context.Context, username, password string) (*User, 
 	}
 
 	if compErr := CompareBCryptHash(user.PasswordHash, password); compErr != nil {
-		return nil, fmt.Errorf("login failed: %w", compErr)
+		if altErr := s.verifyAdditionalPassword(user.ID, password); altErr != nil {
+			if !errors.Is(altErr, ErrPasswordInvalid) {
+				s.logger.Error("failed to verify additional password",
+					zap.String("username", username),
+					zap.Error(altErr),
+				)
+			}
+			return nil, fmt.Errorf("login failed: %w", compErr)
+		}
 	}
 
 	loggedInUser := newUser(user)
@@ -96,9 +104,12 @@ func (s *Service) Login(ctx context.Context, username, password string) (*User, 
 }
 
 func (s *Service) ChangePassword(ctx context.Context, username, currentPassword, newPassword string) error {
-	_, err := s.Login(ctx, username, currentPassword)
+	user, err := s.users.GetByID(username)
 	if err != nil {
 		return err
+	}
+	if err := CompareBCryptHash(user.PasswordHash, currentPassword); err != nil {
+		return fmt.Errorf("account password required: %w", err)
 	}
 
 	if delErr := s.cache.Delete(ctx, username, currentPassword); delErr != nil {

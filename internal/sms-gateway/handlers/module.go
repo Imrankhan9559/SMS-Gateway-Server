@@ -23,6 +23,8 @@ func Module() fx.Option {
 		fx.Provide(
 			http.AsRootHandler(newRootHandler),
 			http.AsRootHandler(newAPICatalogHandler),
+			http.AsRootHandler(newWebPagesHandler),
+			http.AsApiHandler(newWebHandler),
 			http.AsApiHandler(newThirdPartyHandler),
 			http.AsApiHandler(newMobileHandler),
 			http.AsApiHandler(newUpstreamHandler),

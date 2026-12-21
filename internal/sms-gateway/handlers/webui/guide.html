@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Setup &amp; Integration Guide · SMS Gateway</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="/dashboard">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path>
+          <path d="M8 9h8M8 13h5"></path>
+        </svg>
+      </span>
+      <span>SMS Gateway</span>
+    </a>
+    <nav aria-label="Guide navigation">
+      <a class="btn btn-sm btn-ghost" href="/dashboard">Dashboard</a>
+      <a class="btn btn-sm" href="{{API_PATH}}/web/v1/guide" download="sms-gateway-setup-guide.md">Download .md</a>
+    </nav>
+  </header>
+
+  <main class="guide-shell">
+    <article class="card guide-card">
+      <p class="eyebrow">Documentation</p>
+      <h1>Setup &amp; integration guide</h1>
+      <p class="muted">Turn an Android phone into an SMS gateway, then use this website or the HTTP API from any other application.</p>
+
+      <div class="callout success">
+        <strong>Quick links:</strong>
+        <a href="{{BASE_URL}}/login">Website login</a> ·
+        <a href="{{BASE_URL}}/dashboard">Dashboard</a> ·
+        <a href="{{API_BASE}}/webhooks/v1/keepalive">Keepalive endpoint</a>
+      </div>
+
+      <h2>1. What you need</h2>
+      <ul>
+        <li>An Android phone with an active SIM card and SMS service.</li>
+        <li>The SMS Gateway Android app installed on that phone.</li>
+        <li>Your website <strong>Login ID</strong> and <strong>API password</strong> from the dashboard.</li>
+        <li>This server URL: <code>{{BASE_URL}}</code></li>
+      </ul>
+      <p>The website login uses a short-lived <strong>Login Code</strong> generated inside the Android app. The API password shown on the dashboard is a separate, recoverable credential for scripts and other apps.</p>
+
+      <h2>2. Set up the Android app</h2>
+      <ol>
+        <li>Open the SMS Gateway app and set the <strong>server URL</strong> to <code>{{BASE_URL}}</code>.</li>
+        <li>If the server is in private mode, enter the server private token supplied by the administrator.</li>
+        <li>Sign in or create an account. Use the same account you use for this website.</li>
+        <li>Allow SMS, phone/SIM information, notification, and background activity permissions.</li>
+        <li>Turn the gateway/service <strong>on</strong>.</li>
+        <li>In Android settings, open <strong>Apps → SMS Gateway → Battery</strong> and choose <strong>Unrestricted</strong>. Do this on Xiaomi, Samsung, Huawei, Oppo, Vivo, and similar phones that aggressively stop background apps.</li>
+        <li>Enable <strong>Auto start</strong> if the setting is available. New builds enable it by default and restart after reboot.</li>
+        <li>Keep the phone connected to Wi-Fi or mobile data and, ideally, on a charger.</li>
+      </ol>
+
+      <h3>Generate a website Login Code</h3>
+      <p>In the Android app, open the account/sign-in area, tap <strong>Login Code</strong>, and copy the one-time code. It expires after about 5 minutes and can only be used once.</p>
+
+      <h2>3. Sign in to the website</h2>
+      <ol>
+        <li>Open <a href="{{BASE_URL}}/login">{{BASE_URL}}/login</a>.</li>
+        <li>Enter the phone number shown in the Android app, or your <strong>Login ID</strong> (for example <code>ABC123</code>).</li>
+        <li>Enter the one-time Login Code and tap <strong>Open dashboard</strong>.</li>
+      </ol>
+      <p>The app shares only the last four digits of your SIM number. If the number is unavailable, sign in with your Login ID and a fresh code.</p>
+
+      <h2>4. Use the dashboard</h2>
+      <ul>
+        <li><strong>Service credentials</strong> — copy your Login ID, API password, API base URL, and automatic incoming-SMS webhook URL.</li>
+        <li><strong>Android devices</strong> — see connected phones, last contact time, and SIM details.</li>
+        <li><strong>Send an SMS</strong> — enter recipients, type a message, choose a device or SIM, and queue the SMS.</li>
+        <li><strong>History → Sent</strong> — follow queued, sent, delivered, failed, and cancelled messages.</li>
+        <li><strong>History → Received</strong> — incoming SMS are stored automatically after the dashboard configures the private incoming webhook.</li>
+        <li><strong>Uptime &amp; keepalive</strong> — copy the keepalive URL and create a free external monitor.</li>
+      </ul>
+
+      <h2>5. Send SMS from another app or script</h2>
+      <p>Authenticate with HTTP Basic auth using your <strong>Login ID</strong> as the username and your <strong>API password</strong> as the password.</p>
+
+      <h3>cURL</h3>
+      <pre><code>curl -X POST "{{API_BASE}}/3rdparty/v1/messages" \
+  -u "YOUR_LOGIN_ID:YOUR_API_PASSWORD" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "phoneNumbers": ["79990001234"],
+    "textMessage": {"text": "Hello from SMS Gateway"},
+    "withDeliveryReport": true
+  }'</code></pre>
+      <p>A successful request returns HTTP <code>202 Accepted</code> and a message state. The phone sends the SMS as soon as it polls or receives the server event.</p>
+
+      <h3>Python</h3>
+      <pre><code>import requests
+
+response = requests.post(
+    "{{API_BASE}}/3rdparty/v1/messages",
+    auth=("YOUR_LOGIN_ID", "YOUR_API_PASSWORD"),
+    json={
+        "phoneNumbers": ["79990001234"],
+        "textMessage": {"text": "Hello from Python"},
+        "withDeliveryReport": True,
+    },
+    timeout=30,
+)
+
+response.raise_for_status()
+print(response.json())</code></pre>
+
+      <h3>Node.js</h3>
+      <pre><code>const credentials = Buffer.from(
+  `${process.env.SMS_LOGIN_ID}:${process.env.SMS_API_PASSWORD}`
+).toString("base64");
+
+const response = await fetch("{{API_BASE}}/3rdparty/v1/messages", {
+  method: "POST",
+  headers: {
+    Authorization: `Basic ${credentials}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    phoneNumbers: ["79990001234"],
+    textMessage: { text: "Hello from Node.js" },
+    withDeliveryReport: true,
+  }),
+});
+
+if (!response.ok) {
+  throw new Error(`SMS Gateway returned ${response.status}: ${await response.text()}`);
+}
+
+console.log(await response.json());</code></pre>
+
+      <h3>Optional message fields</h3>
+      <ul>
+        <li><code>deviceId</code> — choose a specific Android device.</li>
+        <li><code>simNumber</code> — <code>1</code>, <code>2</code>, or <code>3</code> to choose a SIM card.</li>
+        <li><code>withDeliveryReport</code> — request a carrier delivery report.</li>
+        <li><code>id</code> — supply your own message ID; otherwise the server generates one.</li>
+      </ul>
+
+      <h2>6. Receive incoming SMS in your own service</h2>
+      <p>The dashboard automatically creates a private server webhook so incoming SMS appear in <strong>History → Received</strong>. This internal webhook should not be edited unless you know what you are doing.</p>
+      <p>To forward incoming SMS to your own application, create a webhook with the third-party API:</p>
+      <pre><code>curl -X POST "{{API_BASE}}/3rdparty/v1/webhooks" \
+  -u "YOUR_LOGIN_ID:YOUR_API_PASSWORD" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://example.com/my-sms-webhook",
+    "event": "sms:received"
+  }'</code></pre>
+      <p>The Android phone posts an event containing the sender, recipient, SIM number, message text, and received timestamp. Return HTTP <code>2xx</code> quickly and process long-running work asynchronously. Useful events include <code>sms:received</code>, <code>sms:sent</code>, <code>sms:delivered</code>, and <code>sms:failed</code>.</p>
+
+      <h2>7. Keep the service online</h2>
+      <h3>Server keepalive</h3>
+      <ol>
+        <li>Create a free HTTP monitor at <a href="https://uptimerobot.com/dashboard#addMonitor" target="_blank" rel="noopener noreferrer">UptimeRobot</a> or another uptime service.</li>
+        <li>URL: <code>{{API_BASE}}/webhooks/v1/keepalive</code></li>
+        <li>Interval: 5 minutes.</li>
+        <li>Enable alerts so you know if the server stops responding.</li>
+      </ol>
+      <p>The keepalive endpoint checks the server and database and returns <code>{"status":"ok"}</code> when healthy. This prevents free hosting plans from pausing an idle service.</p>
+
+      <h3>Android reliability</h3>
+      <ul>
+        <li>Enable <strong>Auto start</strong> and allow the app to restart after reboot.</li>
+        <li>Set battery mode to <strong>Unrestricted</strong>.</li>
+        <li>Allow notifications; the app uses a foreground service while connected.</li>
+        <li>Keep mobile data or Wi-Fi enabled and keep the phone charged.</li>
+        <li>If the phone is force-stopped by the user or an aggressive battery manager, open the app once to restart it. Android does not allow apps to restart themselves after a force-stop.</li>
+        <li>The app automatically reconnects its event stream and retries pending work.</li>
+      </ul>
+
+      <h2>8. Troubleshooting</h2>
+      <div class="callout">
+        <strong>Login code rejected:</strong> generate a new Login Code in the Android app. Codes expire after about 5 minutes and work once.
+      </div>
+      <ul>
+        <li><strong>Phone number does not match</strong> — use your Login ID instead. Phone numbers may be hidden by Android.</li>
+        <li><strong>No Android device shown</strong> — open the app, check the server URL, sign in, turn the gateway on, and refresh the dashboard.</li>
+        <li><strong>SMS stays Pending</strong> — make sure the phone is online, has signal, and the app has SMS permission. Check the device status and battery settings.</li>
+        <li><strong>Queue is full</strong> — wait for the phone to send pending messages, then retry.</li>
+        <li><strong>Received history is empty</strong> — open the dashboard once to configure the internal webhook, then send an SMS to the phone and refresh.</li>
+        <li><strong>Server is slow to wake</strong> — the hosting plan paused the service. Set up the UptimeRobot keepalive monitor.</li>
+      </ul>
+
+      <h2>9. Security</h2>
+      <ul>
+        <li>Treat the <strong>API password</strong> like a password. It can send SMS and access your account's API.</li>
+        <li>The incoming webhook URL contains a secret token. Do not publish it.</li>
+        <li>Use HTTPS only. The website session cookie is HttpOnly and SameSite-protected.</li>
+        <li>Log out on shared computers.</li>
+        <li>If a credential is exposed, ask the server administrator to revoke it immediately.</li>
+      </ul>
+      <p class="muted small">For server administration, keep database credentials and the gateway private token in environment variables rather than committing them to source control.</p>
+    </article>
+  </main>
+</body>
+</html>

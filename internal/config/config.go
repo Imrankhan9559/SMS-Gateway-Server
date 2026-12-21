@@ -171,7 +171,7 @@ func Default() Config {
 		OTP: OTP{
 			Enabled: true,
 			Length:  6,
-			TTL:     60,
+			TTL:     300,
 			Retries: 3,
 		},
 	}

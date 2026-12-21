@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Dashboard · SMS Gateway</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body data-api-path="{{API_PATH}}">
+  <header class="app-header">
+    <a class="brand" href="/dashboard">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path>
+          <path d="M8 9h8M8 13h5"></path>
+        </svg>
+      </span>
+      <span>SMS Gateway</span>
+    </a>
+
+    <nav aria-label="Dashboard navigation">
+      <a class="btn btn-sm btn-ghost" href="/guide">Guides</a>
+      <button id="refresh-all-button" class="btn btn-sm" type="button">Refresh</button>
+      <button id="logout-button" class="btn btn-sm btn-danger" type="button">Log out</button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <section class="intro" aria-labelledby="dashboard-title">
+      <div>
+        <p class="eyebrow">Control center</p>
+        <h1 id="dashboard-title">Send and receive SMS from your phone</h1>
+        <p>Your Android device stays connected to this server. Use the website for quick messages, or copy the credentials below into any other app or script.</p>
+      </div>
+      <div class="intro-actions">
+        <span class="login-badge">Signed in as <code id="session-login-id">…</code></span>
+      </div>
+    </section>
+
+    <div id="dashboard-alert" class="alert" role="alert" hidden></div>
+
+    <div class="dashboard-grid">
+      <div>
+        <section class="card" aria-labelledby="credentials-title">
+          <div class="card-header">
+            <div>
+              <p class="eyebrow">Integration</p>
+              <h2 id="credentials-title">Service credentials</h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="muted small" style="margin-top:0">Use these exactly as shown in other apps. The API password works with the SMS Gateway API (HTTP Basic auth as <code>Login ID:API password</code>). Your Android account password is never stored in recoverable form and is not needed here.</p>
+            <div id="credentials-list" class="credentials-list" aria-live="polite">
+              <div class="empty-state">Loading credentials…</div>
+            </div>
+            <div class="credential-actions">
+              <a id="guide-open-link" class="btn btn-sm" href="/guide">Open setup guide</a>
+              <a id="guide-download-link" class="btn btn-sm" href="#" download="sms-gateway-setup-guide.md">Download guide (.md)</a>
+              <a id="api-docs-link" class="btn btn-sm btn-ghost" href="#" target="_blank" rel="noopener" hidden>API reference</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="devices-title">
+          <div class="card-header">
+            <div>
+              <p class="eyebrow">Connection</p>
+              <h2 id="devices-title">Android devices</h2>
+            </div>
+            <span id="device-count-badge" class="status-pill">Loading</span>
+          </div>
+          <div class="card-body">
+            <div id="device-list" class="device-list" aria-live="polite">
+              <div class="empty-state">Loading devices…</div>
+            </div>
+            <div class="notice">
+              <strong>Automatic incoming SMS sync:</strong> the server configures a private webhook on your account whenever you open this dashboard. New SMS received on the Android phone will appear under <em>History → Received</em>.
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="uptime-title">
+          <div class="card-header">
+            <div>
+              <p class="eyebrow">Keep it awake</p>
+              <h2 id="uptime-title">Uptime &amp; keepalive</h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="muted small" style="margin-top:0">Free hosting services can pause an idle web service. Create a free HTTP monitor at UptimeRobot and point it at this keepalive URL every 5 minutes so the server wakes up and stays reachable for your phone.</p>
+            <div class="credential-row">
+              <div class="credential-label"><span>Keepalive URL</span></div>
+              <div class="credential-value">
+                <code id="ping-url">…</code>
+                <button id="copy-ping-button" class="btn btn-sm" type="button">Copy</button>
+              </div>
+            </div>
+            <div class="credential-actions">
+              <a id="uptime-link" class="btn btn-sm" href="https://uptimerobot.com/dashboard#addMonitor" target="_blank" rel="noopener noreferrer">Add UptimeRobot monitor</a>
+              <button id="test-ping-button" class="btn btn-sm" type="button">Test keepalive</button>
+            </div>
+            <p id="ping-status" class="field-hint" role="status"></p>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section class="card" aria-labelledby="send-title">
+          <div class="card-header">
+            <div>
+              <p class="eyebrow">Compose</p>
+              <h2 id="send-title">Send an SMS</h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="send-form" novalidate>
+              <div class="field">
+                <label for="recipients">Recipient phone numbers</label>
+                <input id="recipients" name="recipients" type="text" inputmode="tel" autocomplete="off" placeholder="+7 999 123-45-67, +1 555 010 0200" required>
+                <p class="field-hint">Separate multiple numbers with commas, semicolons, spaces, or new lines.</p>
+              </div>
+
+              <div class="field">
+                <label for="message-text">Message</label>
+                <textarea id="message-text" name="message" maxlength="65535" placeholder="Type your message…" required></textarea>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="device-select">Sending device</label>
+                  <select id="device-select" name="deviceId">
+                    <option value="">Auto — most recently active</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="sim-select">SIM card</label>
+                  <select id="sim-select" name="simNumber">
+                    <option value="">Auto / default SIM</option>
+                    <option value="1">SIM 1</option>
+                    <option value="2">SIM 2</option>
+                    <option value="3">SIM 3</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="checkbox-row">
+                <input id="delivery-report" name="withDeliveryReport" type="checkbox" checked>
+                <label for="delivery-report">Request delivery report (when supported by the carrier)</label>
+              </div>
+
+              <div id="send-status" class="alert" role="status" hidden></div>
+
+              <button id="send-submit" class="btn btn-primary" type="submit" style="width:100%">Queue SMS</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="card history-card" aria-labelledby="history-title">
+          <div class="card-header">
+            <div>
+              <p class="eyebrow">Messages</p>
+              <h2 id="history-title">History</h2>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center">
+              <div class="tabs" role="tablist" aria-label="Message history type">
+                <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="sent">Sent</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-tab="received">Received</button>
+              </div>
+              <button id="history-refresh" class="btn btn-sm" type="button">Refresh</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <p id="history-summary" class="muted small" style="margin-top:0">Loading history…</p>
+            <div id="history-list" class="history-list" aria-live="polite"></div>
+            <div class="load-more">
+              <button id="load-more-button" class="btn btn-sm" type="button" hidden>Load more</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/assets/dashboard.js" defer></script>
+</body>
+</html>
