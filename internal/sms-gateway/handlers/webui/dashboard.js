@@ -424,7 +424,7 @@
       text = item.contentType === 'encrypted'
         ? 'Encrypted message'
         : item.contentType === 'hashed'
-          ? 'Message content was hashed or removed from storage'
+          ? 'Original text unavailable for this previously hashed message.'
           : 'Empty message';
     }
     return createElement('p', className, text);

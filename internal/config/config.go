@@ -145,7 +145,7 @@ func Default() Config {
 		},
 		Messages: Messages{
 			CacheTTLSeconds:        300, // 5 minutes
-			HashingIntervalSeconds: 60,
+			HashingIntervalSeconds: 0,
 			Queue: messagesQueueConfig{
 				MaxPending:    0,
 				MaxPendingAge: 0,

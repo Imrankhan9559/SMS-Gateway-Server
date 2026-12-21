@@ -42,7 +42,7 @@ func Default() Config {
 	return Config{
 		Tasks: Tasks{
 			MessagesHashing: MessagesHashing{
-				Interval: Duration(7 * 24 * time.Hour),
+				Interval: 0,
 			},
 			MessagesCleanup: MessagesCleanup{
 				Interval: Duration(24 * time.Hour),

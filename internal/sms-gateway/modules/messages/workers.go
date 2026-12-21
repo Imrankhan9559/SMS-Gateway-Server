@@ -34,6 +34,10 @@ func newHashingWorker(config Config, messages *Repository, logger *zap.Logger) *
 }
 
 func (t *hashingWorker) Run(ctx context.Context) {
+	if t.interval <= 0 {
+		return
+	}
+
 	t.logger.Info("Starting hashing task...")
 	ticker := time.NewTicker(t.interval)
 	defer ticker.Stop()
@@ -51,6 +55,10 @@ func (t *hashingWorker) Run(ctx context.Context) {
 
 // Enqueue adds a message ID to the processing queue to be hashed in the next batch.
 func (t *hashingWorker) Enqueue(id uint64) {
+	if t.interval <= 0 {
+		return
+	}
+
 	t.mux.Lock()
 	t.queue[id] = struct{}{}
 	t.mux.Unlock()

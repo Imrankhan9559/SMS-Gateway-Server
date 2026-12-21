@@ -37,7 +37,7 @@ sse:
   keep_alive_period_seconds: 15 # SSE keep alive period in seconds [SSE__KEEP_ALIVE_PERIOD_SECONDS]
 messages:
   cache_ttl_seconds: 300 # message cache TTL in seconds [MESSAGES__CACHE_TTL_SECONDS]
-  hashing_interval_seconds: 60 # real-time message hashing interval in seconds [MESSAGES__HASHING_INTERVAL_SECONDS]
+  hashing_interval_seconds: 0 # 0 keeps sent text and recipients readable [MESSAGES__HASHING_INTERVAL_SECONDS]
 cache: # cache config
   url: memory:// # cache url (memory:// or redis://) [CACHE__URL]
 pubsub: # pubsub config
@@ -57,7 +57,7 @@ otp: # otp config
 
 tasks: # tasks config
   messages_hashing:
-    interval: 168h # task execution interval [TASKS__MESSAGES_HASHING__INTERVAL]
+    interval: 0s # disable periodic hashing [TASKS__MESSAGES_HASHING__INTERVAL]
   messages_cleanup:
     interval: 24h # task execution interval [TASKS__MESSAGES_CLEANUP__INTERVAL]
     max_age: 720h # messages max age [TASKS__MESSAGES_CLEANUP__MAX_AGE]

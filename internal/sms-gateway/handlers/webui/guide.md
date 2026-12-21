@@ -48,7 +48,7 @@ The app shares only the last four digits of your SIM number. If the number is un
 - **Service credentials** — copy your Login ID, API password, API base URL, and automatic incoming-SMS webhook URL.
 - **Android devices** — see which phones are connected, their last contact time, and SIM details.
 - **Send an SMS** — enter recipients, type a message, choose a device or SIM if needed, and queue the SMS.
-- **History → Sent** — see queued, sent, delivered, failed, and cancelled messages.
+- **History → Sent** — see queued, sent, delivered, failed, and cancelled messages. By default, the server keeps unencrypted sent messages and recipient numbers readable until cleanup. Previously hashed text cannot be recovered.
 - **History → Received** — incoming SMS are stored automatically after the dashboard configures the private incoming webhook.
 - **Uptime & keepalive** — copy the keepalive URL and set up a free external monitor.
 

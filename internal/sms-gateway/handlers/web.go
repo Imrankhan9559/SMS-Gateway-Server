@@ -688,7 +688,7 @@ func sentStateToDTO(state messages.MessageState) webSentMessageDTO {
 	switch {
 	case state.IsHashed:
 		contentType = "hashed"
-		text = "Message content was hashed and is no longer stored in plain text."
+		text = "Original text unavailable for this previously hashed message."
 	case state.IsEncrypted:
 		contentType = "encrypted"
 		text = "Encrypted message"
