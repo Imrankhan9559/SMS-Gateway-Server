@@ -3,6 +3,7 @@ package smsgateway
 import (
 	"context"
 	"sync"
+	"time"
 
 	appconfig "github.com/android-sms-gateway/server/internal/config"
 	"github.com/android-sms-gateway/server/internal/sms-gateway/cache"
@@ -33,11 +34,26 @@ import (
 	"github.com/go-core-fx/logger"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
+	"gorm.io/gorm"
+	"moul.io/zapgorm2"
 )
+
+// slowQueryThreshold is the query duration above which GORM logs a warning.
+// GORM's default (100ms) is too aggressive for a remote database, where even
+// a healthy query can exceed it because of network round-trip latency.
+const slowQueryThreshold = time.Second
 
 func Module() fx.Option {
 	return fx.Module(
 		"server",
+		fx.Decorate(func(gdb *gorm.DB) *gorm.DB {
+			if logger, ok := gdb.Logger.(zapgorm2.Logger); ok {
+				logger.SlowThreshold = slowQueryThreshold
+				gdb.Logger = logger
+			}
+
+			return gdb
+		}),
 		logger.Module(),
 		http.Module,
 		validator.Module,
