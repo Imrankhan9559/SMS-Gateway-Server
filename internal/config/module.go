@@ -34,6 +34,17 @@ func Module() fx.Option {
 				if err := config.LoadConfig(&defaultConfig); err != nil {
 					log.Error("Error loading config", zap.Error(err))
 				}
+				// Environment variables must override config.yml values.
+				defaultConfig.Database.ApplyEnv()
+
+				log.Info("Database config loaded",
+					zap.String("host", defaultConfig.Database.Host),
+					zap.Int("port", defaultConfig.Database.Port),
+					zap.String("user", defaultConfig.Database.User),
+					zap.String("database", defaultConfig.Database.Database),
+					zap.String("tls", defaultConfig.Database.TLS),
+					zap.Bool("password_set", defaultConfig.Database.Password != ""),
+				)
 
 				return defaultConfig
 			},

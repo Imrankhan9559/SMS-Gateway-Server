@@ -22,6 +22,7 @@ func Module() fx.Option {
 			if err := config.LoadConfig(&cfg); err != nil {
 				return Config{}, fmt.Errorf("failed to load config: %w", err)
 			}
+			cfg.Database.ApplyEnv()
 
 			return cfg, nil
 		}, fx.Private),

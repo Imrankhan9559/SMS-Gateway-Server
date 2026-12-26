@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"strconv"
 	"time"
 )
 
@@ -62,6 +63,49 @@ type Database struct {
 
 	MaxOpenConns int `yaml:"max_open_conns" envconfig:"DATABASE__MAX_OPEN_CONNS"` // max open connections
 	MaxIdleConns int `yaml:"max_idle_conns" envconfig:"DATABASE__MAX_IDLE_CONNS"` // max idle connections
+}
+
+// ApplyEnv overrides database settings with DATABASE__* process environment variables.
+// Environment variables take priority over config.yml values.
+func (d *Database) ApplyEnv() {
+	if v, ok := os.LookupEnv("DATABASE__HOST"); ok {
+		d.Host = v
+	}
+	if v, ok := os.LookupEnv("DATABASE__PORT"); ok {
+		if port, err := strconv.Atoi(v); err == nil {
+			d.Port = port
+		}
+	}
+	if v, ok := os.LookupEnv("DATABASE__USER"); ok {
+		d.User = v
+	}
+	if v, ok := os.LookupEnv("DATABASE__PASSWORD"); ok {
+		d.Password = v
+	}
+	if v, ok := os.LookupEnv("DATABASE__DATABASE"); ok {
+		d.Database = v
+	}
+	if v, ok := os.LookupEnv("DATABASE__TIMEZONE"); ok {
+		d.Timezone = v
+	}
+	if v, ok := os.LookupEnv("DATABASE__DEBUG"); ok {
+		if debug, err := strconv.ParseBool(v); err == nil {
+			d.Debug = debug
+		}
+	}
+	if v, ok := os.LookupEnv("DATABASE__TLS"); ok {
+		d.TLS = v
+	}
+	if v, ok := os.LookupEnv("DATABASE__MAX_OPEN_CONNS"); ok {
+		if n, err := strconv.Atoi(v); err == nil {
+			d.MaxOpenConns = n
+		}
+	}
+	if v, ok := os.LookupEnv("DATABASE__MAX_IDLE_CONNS"); ok {
+		if n, err := strconv.Atoi(v); err == nil {
+			d.MaxIdleConns = n
+		}
+	}
 }
 
 type FCMConfig struct {
